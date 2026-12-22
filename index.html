@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cotizador solar</title>
+  <meta name="description" content="Del recibo de luz a una propuesta solar en un minuto.">
+  <meta name="theme-color" content="#DCEBF0">
+  <meta property="og:title" content="Propuesta de paneles solares">
+  <meta property="og:description" content="Cuánto baja el recibo de luz, cuánto cuesta y en cuánto tiempo se paga.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 18.2a8.200 8.200 0 0 1-4.200-1.150l-.3-.180-3 .790.800-2.900-.2-.300A8.200 8.200 0 1 1 12 20.200m4.500-6.100c-.25-.13-1.470-.72-1.700-.8s-.39-.13-.56.12-.64.800-.780.970-.29.180-.540.060a6.700 6.700 0 0 1-3.350-2.930c-.25-.43.250-.4.720-1.340a.45.45 0 0 0-.02-.43l-.77-1.850c-.2-.48-.4-.42-.56-.42h-.48a.92.92 0 0 0-.66.31 2.800 2.800 0 0 0-.87 2.080 4.900 4.900 0 0 0 1.020 2.590 11.200 11.200 0 0 0 4.280 3.780c1.590.690 2.210.740 3 .630.480-.070 1.470-.600 1.680-1.180s.200-1.080.140-1.180-.220-.180-.480-.310"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 0 0 7.500.500l3-3a5 5 0 0 0-7-7l-1.700 1.700M14 11a5 5 0 0 0-7.500-.500l-3 3a5 5 0 0 0 7 7l1.700-1.700"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M4 19.500h16"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14.500 5-7 7 7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" d="M6 12h12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" d="M6 12h12M12 6v12"/></symbol>
+  </svg>
+
+  <main id="editor" class="editor" hidden>
+    <header class="topbar">
+      <button type="button" class="brand" id="open-company">
+        <span class="mark" data-co="initials" aria-hidden="true"></span>
+        <span class="brand-text"><span class="brand-name" data-co="name"></span><span class="brand-hint" data-t="company"></span></span>
+      </button>
+      <button type="button" class="quiet" id="lang" data-t="switchTo"></button>
+    </header>
+
+    <section class="scene">
+      <h1 id="headline"></h1>
+      <div class="roof" id="roof" role="img"></div>
+    </section>
+
+    <section class="controls">
+      <div class="bill">
+        <div class="bill-row">
+          <label for="bill-range" data-t="bill"></label>
+          <span class="status" id="status"></span>
+        </div>
+        <div class="money"><span aria-hidden="true">$</span><input id="bill" inputmode="numeric" autocomplete="off" maxlength="7" data-label="billInput"></div>
+        <input type="range" id="bill-range">
+      </div>
+
+      <dl class="results">
+        <div><dt data-t="price"></dt><dd id="r-price"></dd></div>
+        <div><dt data-t="saving"></dt><dd id="r-saving"></dd></div>
+        <div><dt data-t="payback"></dt><dd id="r-payback"></dd></div>
+      </dl>
+      <p class="note" id="note"></p>
+
+      <details class="more">
+        <summary data-t="details"></summary>
+        <div class="fields">
+          <div class="field"><label for="customer" data-t="customer"></label><input id="customer" autocomplete="off" maxlength="80" data-placeholder="customerPlaceholder"></div>
+          <div class="field"><label for="city" data-t="city"></label><select id="city"></select></div>
+          <div class="field"><label for="tariff" data-t="tariff"></label><select id="tariff"></select></div>
+          <div class="field"><label for="kwh" data-t="kwh"></label><input id="kwh" inputmode="numeric" autocomplete="off" maxlength="6"></div>
+          <fieldset class="field wide">
+            <legend data-t="goal"></legend>
+            <div class="choice">
+              <label><input type="radio" name="goal" value="full"><span data-t="goalFull"></span></label>
+              <label><input type="radio" name="goal" value="dac" aria-describedby="goal-off"><span data-t="goalDac"></span></label>
+            </div>
+            <p class="hint" id="goal-off" data-t="goalDacOff"></p>
+          </fieldset>
+          <div class="field wide stepper" role="group" aria-labelledby="panels-label">
+            <span class="label" id="panels-label" data-t="panels"></span>
+            <button type="button" class="round" id="fewer" data-label="fewer"><svg><use href="#i-minus"/></svg></button>
+            <output id="panels"></output>
+            <button type="button" class="round" id="more" data-label="more"><svg><use href="#i-plus"/></svg></button>
+            <button type="button" class="quiet" id="suggested"></button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div class="actionbar"><button type="button" class="primary" id="to-proposal" data-t="makeProposal"></button></div>
+  </main>
+
+  <main id="proposal" class="proposal" hidden></main>
+
+  <dialog id="company" class="sheet" closedby="any" aria-labelledby="company-title">
+    <form method="dialog">
+      <div class="sheet-head">
+        <h1 id="company-title" data-t="companyTitle"></h1>
+        <button class="round" value="close" data-label="close"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <p class="hint" data-t="companyIntro"></p>
+      <div class="field"><label for="co-name" data-t="coName"></label><input id="co-name" autocomplete="off" maxlength="60" autofocus></div>
+      <fieldset class="field"><legend data-t="coColor"></legend><div class="swatches" id="swatches"></div></fieldset>
+      <div class="field"><label for="co-whatsapp" data-t="coWhatsapp"></label><input id="co-whatsapp" type="tel" autocomplete="off" maxlength="22" aria-describedby="wa-hint"><p class="hint" id="wa-hint" data-t="coWhatsappHint"></p></div>
+      <div class="field"><label for="co-price" data-t="coPrice"></label><input id="co-price" inputmode="decimal" autocomplete="off" maxlength="6"></div>
+      <details class="more">
+        <summary data-t="advanced"></summary>
+        <div class="fields">
+          <div class="field"><label for="co-panel" data-t="coPanel"></label><input id="co-panel" inputmode="numeric" autocomplete="off" maxlength="4"></div>
+          <div class="field"><label for="co-inflation" data-t="coInflation"></label><input id="co-inflation" inputmode="decimal" autocomplete="off" maxlength="4"></div>
+        </div>
+      </details>
+      <div class="sheet-foot">
+        <button type="button" class="quiet" id="reset" data-t="reset"></button>
+        <button class="primary" value="done" data-t="done"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="toast" id="toast" role="status"></p>
+  <noscript>Este cotizador necesita JavaScript.</noscript>
+</body>
+</html>
