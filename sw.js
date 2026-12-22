@@ -14,14 +14,19 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const saved = await cache.match(e.request, { ignoreSearch: true });
-    try {
-      // With a saved copy, do not wait on a weak connection for more than 3 seconds.
-      const res = await fetch(e.request, saved ? { signal: AbortSignal.timeout(3000) } : {});
+    if (!saved) {
+      const res = await fetch(e.request);
       if (res.ok) e.waitUntil(cache.put(e.request, res.clone()));
       return res;
-    } catch (err) {
-      if (saved) return saved;
-      throw err;
     }
+    // Saving first means the whole body has arrived before this counts as a success.
+    const fresh = fetch(e.request).then(async (res) => {
+      if (!res.ok) return saved;
+      await cache.put(e.request, res.clone());
+      return res;
+    }).catch(() => saved);
+    e.waitUntil(fresh);
+    // With a saved copy, do not wait on a weak connection for more than 3 seconds.
+    return Promise.race([fresh, new Promise((done) => setTimeout(done, 3000, saved))]);
   })());
 });

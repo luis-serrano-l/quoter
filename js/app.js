@@ -107,6 +107,7 @@ function renderEditor() {
   let note = '';
   if (r.coverage > 1.15) note = t.noteOver;
   else if (r.isDac && !r.leavesDac) note = t.noteStaysDac;
+  else if (r.dacReturns) note = t.dacReturns(r.dacReturns);
   else if (r.isDac) note = t.noteDac(money(r.firstYearBill));
   else if (r.payback === null || r.payback > 6) note = t.noteLong;
   $('#note').textContent = note;
@@ -120,6 +121,7 @@ function renderEditor() {
     if (el.value === 'dac') el.disabled = !r.canLeaveDac;
   });
   $('#goal-off').hidden = r.canLeaveDac;
+  $('#goal-off').textContent = r.isDac ? t.goalDacUnder : t.goalDacOff;
   $('#panels').textContent = r.panels;
   $('#fewer').disabled = r.panels <= 1;
   $('#more').disabled = r.panels >= MAX_PANELS;
@@ -153,12 +155,18 @@ function changeCompany(patch) {
   renderEditor();
 }
 
-const digits = (v) => Number(String(v).replace(/\D/g, ''));
+/** "$1,850.50" becomes 1851: commas group thousands, the point marks decimals. */
+const amount = (v) => Math.round(Number(String(v).replace(/[^\d.]/g, '')));
 /** Accepts "22.5" and "22,5". Returns null for anything unusable. */
 const decimal = (v) => {
   const n = Number(String(v).trim().replace(',', '.'));
   return String(v).trim() !== '' && Number.isFinite(n) ? n : null;
 };
+
+function openCompany() {
+  renderCompanyForm();
+  $('#company').showModal();
+}
 
 function bindEditor() {
   const range = $('#bill-range');
@@ -166,11 +174,11 @@ function bindEditor() {
   range.addEventListener('input', () => changeQuote({ bill: Number(range.value) }));
 
   const bill = $('#bill');
-  bill.addEventListener('input', () => digits(bill.value) >= BILL.hardMin && changeQuote({ bill: digits(bill.value) }));
+  bill.addEventListener('input', () => amount(bill.value) >= BILL.hardMin && changeQuote({ bill: amount(bill.value) }));
 
   const kwh = $('#kwh');
   kwh.addEventListener('input', () => {
-    const n = digits(kwh.value);
+    const n = amount(kwh.value);
     if (n >= 50) changeQuote({ bill: billForKwh({ kwhMonth: n / 2, tariff: state.quote.tariff, city: state.quote.city }) });
   });
 
@@ -197,10 +205,9 @@ function bindEditor() {
   $('#editor').addEventListener('focusout', () => setTimeout(renderEditor));
   const sheet = $('#company');
   sheet.addEventListener('focusout', () => setTimeout(renderCompanyForm));
-  $('#open-company').addEventListener('click', () => {
-    renderCompanyForm();
-    sheet.showModal();
-  });
+  $('#open-company').addEventListener('click', openCompany);
+  // The sheet also opens from the proposal, which then needs the new details.
+  sheet.addEventListener('close', () => location.hash === '#propuesta' && route());
   // Enter in a field closes the sheet through the first submit button; Safari lacks closedby.
   sheet.addEventListener('click', (e) => {
     if (e.target === sheet && !('closedBy' in HTMLDialogElement.prototype)) sheet.close();
@@ -227,7 +234,11 @@ function bindEditor() {
 
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const whatsappUrl = (phone, text) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-const linkTo = (doc) => `${location.origin}${location.pathname}#p=${encodeLink(doc)}`;
+/** Fixes the panel count in the link, so a sent price does not move if the suggestion changes later. */
+const linkTo = (doc) => {
+  const { panels } = computeQuote(doc.quote, doc.company);
+  return `${location.origin}${location.pathname}#p=${encodeLink({ ...doc, quote: { ...doc.quote, panels } })}`;
+};
 
 function bars(r, t, money) {
   const rows = [[t.today, r.bill, 'old']];
@@ -251,7 +262,7 @@ function renderProposal(doc, isCustomer) {
   document.title = `${t.proposalFor(quote.customer)}, ${name}`;
 
   const actions = isCustomer
-    ? `<a class="primary" href="${esc(whatsappUrl(company.whatsapp, t.acceptText(quote.customer, name, r.panels, money(r.price))))}" target="_blank" rel="noopener">${icon('whatsapp')}${t.accept}</a>
+    ? `${company.whatsapp ? `<a class="primary" href="${esc(whatsappUrl(company.whatsapp, t.acceptText(quote.customer, name, r.panels, money(r.price))))}" target="_blank" rel="noopener">${icon('whatsapp')}${t.accept}</a>` : ''}
        <button type="button" class="secondary" data-act="pdf" aria-label="${t.pdf}">${icon('file')}<span>${t.pdf}</span></button>`
     : `<a class="primary" href="${esc(whatsappUrl('', t.sendText(quote.customer, name, linkTo(doc))))}" target="_blank" rel="noopener">${icon('whatsapp')}${t.send}</a>
        <button type="button" class="secondary" data-act="copy" aria-label="${t.copy}">${icon('link')}<span>${t.copy}</span></button>
@@ -269,6 +280,7 @@ function renderProposal(doc, isCustomer) {
   const root = $('#proposal');
   root.innerHTML = `
     ${isCustomer ? '' : `<nav class="preview-bar"><button type="button" class="quiet" data-act="back">${icon('back')}${t.back}</button><span>${t.previewHint}</span></nav>`}
+    ${isCustomer || company.whatsapp ? '' : `<p class="missing"><button type="button" data-act="company">${t.addWhatsapp}</button></p>`}
     <article>
       <header class="cover">
         <div class="letterhead"><span class="mark" aria-hidden="true">${esc(initials(name))}</span><strong>${esc(name)}</strong></div>
@@ -282,7 +294,7 @@ function renderProposal(doc, isCustomer) {
 
       <section class="s-bill"><h2>${t.billTitle}</h2>
         <dl class="bars">${bars(r, t, money)}</dl>
-        ${r.isDac && r.leavesDac ? `<p class="hint">${t.dacWhy}</p>` : ''}
+        ${r.isDac && r.leavesDac ? `<p class="hint">${t.dacWhy}${r.dacReturns ? ` ${t.dacReturns(r.dacReturns)}` : ''}</p>` : ''}
       </section>
 
       <section class="s-price"><h2>${t.priceTitle}</h2>
@@ -307,7 +319,7 @@ function renderProposal(doc, isCustomer) {
         <dl class="lines">${spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       </section>
 
-      <section class="s-steps"><h2>${t.stepsTitle}</h2><ol>${t.steps.map((s) => `<li>${s}</li>`).join('')}</ol></section>
+      <section class="s-steps"><h2>${t.stepsTitle}</h2><ol>${[company.whatsapp ? t.steps[0] : t.stepAccept, ...t.steps.slice(1)].map((s) => `<li>${s}</li>`).join('')}</ol></section>
 
       <section class="s-basis"><h2>${t.basisTitle}</h2><ul>${basis.map((s) => `<li>${s}</li>`).join('')}</ul>
         <p class="valid">${t.validUntil(date(doc.day), date(doc.day + 15))}</p>
@@ -320,6 +332,7 @@ function renderProposal(doc, isCustomer) {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'pdf') print();
     if (act === 'back') location.hash = '';
+    if (act === 'company') openCompany();
     if (act === 'copy') {
       try {
         await navigator.clipboard.writeText(linkTo(doc));
@@ -377,6 +390,16 @@ function bindChart(box, r, t, { money, compact }) {
 
 /* ---------- routing ---------- */
 
+/** Customers land here when a link is cut short; the quoting tool would only confuse them. */
+function renderBadLink() {
+  const { t } = formatter(state.lang);
+  document.documentElement.lang = state.lang;
+  document.title = t.badLinkTitle;
+  $('#editor').hidden = true;
+  $('#proposal').hidden = false;
+  $('#proposal').innerHTML = `<div class="bad-link"><h1>${t.badLinkTitle}</h1><p>${t.badLink}</p></div>`;
+}
+
 function route() {
   const hash = location.hash.slice(1);
   const editor = $('#editor');
@@ -387,7 +410,7 @@ function route() {
   let doc = null;
   if (hash.startsWith('p=')) {
     doc = decodeLink(hash.slice(2));
-    if (!doc) toast(formatter(state.lang).t.badLink);
+    if (!doc) return renderBadLink();
   }
   const isCustomer = doc !== null;
   if (hash === 'propuesta') doc = { ...state, day: today() };

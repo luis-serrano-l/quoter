@@ -133,6 +133,9 @@ input[type=radio] { accent-color: var(--brand); width: 20px; height: 20px; margi
 .swatches label:has(:checked) { font-weight: 700; }
 
 .toast { position: fixed; inset: auto var(--phi-4) 96px; z-index: 5; width: fit-content; max-width: 480px; margin-inline: auto; padding: var(--phi-2) var(--phi-4); border-radius: 8px; background: var(--ink); color: #fff; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+.missing { margin: 0; background: #fbe3a4; text-align: center; }
+.missing button { min-height: 44px; padding: var(--phi-1) var(--phi-4); border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bad-link { max-width: 480px; margin: 0 auto; padding: var(--phi-7, 84px) var(--phi-4); }
 .toast.on { opacity: 1; visibility: visible; }
 
 /* ---------- proposal ---------- */
@@ -186,6 +189,8 @@ th:last-child, td:last-child { text-align: right; }
 @media (max-width: 559px) {
   .proposal .actionbar .secondary { width: 52px; padding: 0; flex: none; }
   .proposal .actionbar .secondary span { display: none; }
+  .proposal .actionbar .secondary:only-child { flex: 1; }
+  .proposal .actionbar .secondary:only-child span { display: inline; }
 }
 
 @media (min-width: 560px) {
@@ -222,7 +227,7 @@ th:last-child, td:last-child { text-align: right; }
 @page { size: letter; margin: 14mm; }
 @media print {
   body, .proposal { background: #fff; font-size: 11pt; }
-  .actionbar, .preview-bar, .toast, .more, .tip, .cursor { display: none !important; }
+  .actionbar, .preview-bar, .missing, .toast, .more, .tip, .cursor { display: none !important; }
   .proposal article { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--phi-5); max-width: none; margin: 0; padding: 0; }
   .cover, .s-bill, .s-balance { grid-column: 1 / -1 !important; }
   .s-price, .s-system, .s-steps, .s-basis { grid-column: auto !important; }

@@ -33,3 +33,8 @@ test('hostile values are replaced or clamped', () => {
   assert.equal(q.bill, DEFAULT_QUOTE.bill);
   assert.equal(q.panels, 200);
 });
+
+test('ten-digit numbers get the Mexican country code', () => {
+  assert.equal(cleanCompany({ whatsapp: '55 1234 5678' }).whatsapp, '525512345678');
+  assert.equal(cleanCompany({ whatsapp: '+52 55 1234 5678' }).whatsapp, '525512345678');
+});

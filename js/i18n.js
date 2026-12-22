@@ -24,6 +24,7 @@ const es = {
   goalFull: 'Cubrir casi todo el consumo',
   goalDac: 'Solo salir de la tarifa DAC',
   goalDacOff: 'Esta casa no paga tarifa DAC, así que se cotiza el consumo completo.',
+  goalDacUnder: 'El consumo ya está cerca o por debajo del límite de DAC, así que se cotiza completo.',
   panels: 'Paneles',
   fewer: 'Quitar un panel',
   more: 'Agregar un panel',
@@ -48,6 +49,10 @@ const es = {
   acceptText: (customer, company, n, price) =>
     `Hola, ${company}. ${customer ? `Soy ${customer}. ` : ''}Quiero avanzar con la propuesta de ${n} paneles solares por ${price}. ¿Cuál es el siguiente paso?`,
   badLink: 'Este enlace está incompleto. Pide a tu instalador que lo envíe de nuevo.',
+  badLinkTitle: 'Enlace incompleto',
+  addWhatsapp: 'Agrega tu WhatsApp para recibir el sí',
+  stepAccept: 'Usted acepta la propuesta.',
+  dacReturns: (y) => `Por el desgaste de los paneles, la tarifa DAC podría volver en el año ${y}.`,
   close: 'Cerrar',
 
   proposalFor: (name) => (name ? `Propuesta solar para ${name}` : 'Propuesta solar'),
@@ -136,6 +141,7 @@ const en = {
   goalFull: 'Cover almost all usage',
   goalDac: 'Just leave the DAC rate',
   goalDacOff: 'This home is not on the DAC rate, so the quote covers its full usage.',
+  goalDacUnder: 'Usage is already near or under the DAC limit, so the quote covers all of it.',
   panels: 'Panels',
   fewer: 'Remove a panel',
   more: 'Add a panel',
@@ -160,6 +166,10 @@ const en = {
   acceptText: (customer, company, n, price) =>
     `Hello, ${company}. ${customer ? `This is ${customer}. ` : ''}I want to go ahead with the proposal for ${n} solar panels at ${price}. What is the next step?`,
   badLink: 'This link is incomplete. Ask your installer to send it again.',
+  badLinkTitle: 'Incomplete link',
+  addWhatsapp: 'Add your WhatsApp to get the reply',
+  stepAccept: 'You accept the proposal.',
+  dacReturns: (y) => `As the panels wear, the DAC rate could return in year ${y}.`,
   close: 'Close',
 
   proposalFor: (name) => (name ? `Solar proposal for ${name}` : 'Solar proposal'),

@@ -99,3 +99,16 @@ test('extremes stay finite and never negative', () => {
     }
   }
 });
+
+test('the DAC-exit suggestion lasts for the whole forecast', () => {
+  for (const city of Object.keys(CITIES)) for (const bill of [9000, 15000, 25000]) {
+    const r = computeQuote({ ...DEFAULT_QUOTE, city, bill, tariff: 'auto', goal: 'dac', panels: null }, DEFAULT_COMPANY);
+    if (r.canLeaveDac) assert.equal(r.dacReturns, null, `${city} ${bill}`);
+  }
+});
+
+test('a return to DAC is reported when panels are too few', () => {
+  const r = computeQuote({ ...DEFAULT_QUOTE, city: 'gdl', bill: 25000, goal: 'dac', panels: 20 }, DEFAULT_COMPANY);
+  assert.equal(r.leavesDac, true);
+  assert.equal(r.dacReturns, 6);
+});

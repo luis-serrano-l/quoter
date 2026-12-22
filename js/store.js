@@ -9,13 +9,19 @@ const number = (v, min, max, fallback) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
 const oneOf = (v, options, fallback) => (options.includes(v) ? v : fallback);
 
+/** wa.me needs a country code; ten digits is a Mexican number without one. */
+const phone = (v) => {
+  const n = String(v ?? '').replace(/\D/g, '').slice(0, 15);
+  return n.length === 10 ? `52${n}` : n;
+};
+
 // Anything read from a link or from storage goes through these two.
 export function cleanCompany(c = {}) {
   const d = DEFAULT_COMPANY;
   return {
     name: text(c.name, 60, d.name),
     color: oneOf(c.color, Object.keys(COLORS), d.color),
-    whatsapp: String(c.whatsapp ?? '').replace(/\D/g, '').slice(0, 15),
+    whatsapp: phone(c.whatsapp),
     pricePerWatt: number(c.pricePerWatt, 1, 200, d.pricePerWatt),
     panelW: Math.round(number(c.panelW, 100, 1000, d.panelW)),
     inflation: number(c.inflation, 0, 15, d.inflation),

@@ -85,9 +85,12 @@ export function computeQuote(quote, company) {
   const useYear = use.kwh * 12;
   const canLeaveDac = use.dac && use.kwh > use.limit * DAC_TARGET;
   const leaveDacOnly = goal === 'dac' && canLeaveDac;
-  // Leaving DAC must actually get under the target, so round up; otherwise to nearest.
+  // Leaving DAC must get under the target now, and under the limit with worn panels in the last year.
+  const lastYear = (1 - DEGRADATION) ** (YEARS - 1);
   const suggested = leaveDacOnly
-    ? Math.ceil((useYear - use.limit * DAC_TARGET * 12) / panelYear)
+    ? Math.ceil(Math.max(
+        (useYear - use.limit * DAC_TARGET * 12) / panelYear,
+        (useYear - use.limit * 12) / (panelYear * lastYear)))
     : Math.round((useYear * FULL_COVERAGE) / panelYear);
   const clampPanels = (n) => Math.min(MAX_PANELS, Math.max(1, n));
   const suggestedPanels = clampPanels(suggested);
@@ -118,12 +121,17 @@ export function computeQuote(quote, company) {
   }
 
   const newBill = billAfter(2);
+  const leavesDac = use.dac && net(2) <= use.limit;
+  // Worn panels can push a very high user back over the limit years later.
+  let dacReturns = null;
+  for (let year = 3; leavesDac && dacReturns === null && year <= YEARS; year++) if (net(year) > use.limit) dacReturns = year;
   return {
     kwhMonth: use.kwh,
     base: use.base,
     limit: use.limit,
     isDac: use.dac,
-    leavesDac: use.dac && net(2) <= use.limit,
+    leavesDac,
+    dacReturns,
     canLeaveDac,
     panels,
     suggestedPanels,
